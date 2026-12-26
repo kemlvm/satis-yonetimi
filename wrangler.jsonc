@@ -1,11 +1,21 @@
 {
   "name": "satis-yonetimi",
+  "main": "workers/worker.ts",
   "compatibility_date": "2025-12-01",
   "workers_dev": true,
   "preview_urls": true,
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist",
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ANALYTICS", "class_name": "Analytics" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Analytics"] }
+  ]
 }

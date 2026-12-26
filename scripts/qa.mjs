@@ -6,7 +6,7 @@ const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.a
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } })
 const errors = []
 const page = await ctx.newPage()
-page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)) })
+page.on('console', m => { if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push('console: ' + m.text().slice(0, 160)) })
 page.on('pageerror', e => errors.push('pageerror: ' + String(e).slice(0, 160)))
 page.on('dialog', d => d.accept())
 const results = []

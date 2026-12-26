@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { routeLabel, saveLastLocation, track } from '../lib/analytics'
 import {
   LayoutDashboard, BookOpen, ListChecks, Timer, XCircle, Layers, PenLine, Shapes, Zap, BarChart3, Moon, Sun, MoreHorizontal, X, GraduationCap,
 } from 'lucide-react'
@@ -52,6 +53,27 @@ export default function Layout() {
   const [sheet, setSheet] = useState(false)
   const loc = useLocation()
   const moreActive = MORE.some(n => loc.pathname.startsWith(n.to))
+
+  // Analitik: sayfa görüntüleme + son konum (kaldığın yerden devam)
+  useEffect(() => {
+    saveLastLocation(loc.pathname)
+    track('pageview', loc.pathname, routeLabel(loc.pathname))
+  }, [loc.pathname])
+
+  // Analitik: tıklama takibi (buton ve bağlantılar)
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      const t = e.target
+      if (!(t instanceof Element)) return
+      const el = t.closest('button, a, [role="button"], label, input[type="checkbox"]') as HTMLElement | null
+      if (!el) return
+      const label = (el.getAttribute('aria-label') || el.getAttribute('title') || (el as HTMLElement).innerText || el.getAttribute('placeholder') || el.textContent || '')
+        .replace(/\s+/g, ' ').trim().slice(0, 60)
+      if (label) track('click', loc.pathname, label)
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [loc.pathname])
 
   return (
     <div className="min-h-full">

@@ -6,6 +6,7 @@ import { useStore } from '../lib/store'
 import { mcqs, tfs, blankQs, classical, topics, TOPIC_NAMES } from '../data'
 import { StatCard, Progress, PageHeader, topicName } from '../components/ui'
 import { fmtMinutes, todayKey } from '../lib/utils'
+import { getLastLocation, routeLabel, track } from '../lib/analytics'
 
 export default function Dashboard() {
   const s = useStore()
@@ -24,6 +25,8 @@ export default function Dashboard() {
   const goalPct = Math.min(100, Math.round((day.solved / s.goal) * 100))
   const wrongOpen = stats.filter(q => q.wrong > 0 && !q.mastered).length
   const lastTopic = s.lastTopic ? topics.find(t => t.id === s.lastTopic) : null
+  const lastLoc = getLastLocation()
+  const contPath = lastLoc && lastLoc.path !== '/' && !lastLoc.path.startsWith('/admin') ? lastLoc.path : null
 
   // Zayıf konular: en az 3 denemesi olan konular içinde başarısı en düşük 3 konu
   const byTopic: Record<string, { c: number; w: number }> = {}
@@ -61,6 +64,21 @@ export default function Dashboard() {
           </>
         }
       />
+
+      {/* Kaldığın yerden devam (tarayıcıya özel, kalıcı) */}
+      {contPath && (
+        <Link
+          to={contPath}
+          onClick={() => track('click', '/', 'Kaldığın yerden devam et: ' + routeLabel(contPath))}
+          className="card mb-4 flex items-center justify-between gap-3 border-[#12345f]/25 bg-[#12345f]/5 p-4 transition hover:bg-[#12345f]/10 dark:border-blue-500/30 dark:bg-blue-500/10 dark:hover:bg-blue-500/15"
+        >
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#12345f] dark:text-blue-300">Kaldığın yerden devam et</div>
+            <div className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">{routeLabel(contPath)}</div>
+          </div>
+          <span className="btn-primary shrink-0 !py-2 text-xs"><ArrowRight size={15} /> Devam et</span>
+        </Link>
+      )}
 
       {/* Bugünkü hedef */}
       <div className="card mb-4 overflow-hidden bg-gradient-to-br from-[#12345f] to-[#1c4a80] p-5 text-white dark:from-slate-900 dark:to-slate-800">

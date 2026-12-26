@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
+import Admin from './pages/Admin'
 import Dashboard from './pages/Dashboard'
 import Notes from './pages/Notes'
 import NoteDetail from './pages/NoteDetail'
@@ -18,6 +19,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   return (
     <Routes>
+      <Route path="/admin" element={<Admin />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/notlar" element={<Notes />} />

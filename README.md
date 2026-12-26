@@ -18,6 +18,8 @@
 - **İlerleme ve Ayarlar:** Konu bazlı başarı grafikleri, sınav geçmişi, gün serisi, günlük hedef, açık/koyu tema, yazı boyutu, **JSON yedek indir / geri yükle**, onaylı tam sıfırlama.
 - **PWA:** Manifest, service worker (Workbox precache), uygulama ikonları (192/512/apple-touch), otomatik güncelleme (`autoUpdate`), **çevrimdışı çalışma** (ilk yüklemeden sonra notlar, sorular, test sonuçları kaydı dâhil).
 - **Tasarım:** Beyaz–füme–lacivert palet, Notion/Linear/Quizlet sadeliği; masaüstünde sol sidebar, mobilde alt navigasyon + "Daha Fazla" sayfası; iOS güvenli alan desteği; erişilebilir kontrast; yumuşak geçişler.
+- **Yönetim Paneli (`/admin`):** 6 haneli PIN kapısı (**213900**); tüm ziyaretçilerin sayfa görüntüleme, tıklama, tarayıcı/işletim sistemi/cihaz dağılımı, "şu an aktif" ziyaretçi, ziyaretçi listesi (ilk/son görülme, sayfa, tık, son sayfa, CANLI) ve canlı olay akışı; 24 saat / 7 gün / tüm zamanlar; 10 saniyede otomatik yenileme. Veriler Cloudflare Worker + Durable Object (SQLite) içinde toplanır (`/api/track`, `/api/stats?key=...`); statik önizlemede API yoksa yalnızca bu tarayıcının yerel kayıtları gösterilir.
+- **Tarayıcıya özel kalıcı ilerleme:** İlerleme LocalStorage'da, ziyaretçi kimliği hem çerezde (`sya_vid`, 1 yıl) hem LocalStorage'da tutulur; çerezler/veriler silinene kadar aynı tarayıcı aynı kullanıcı ve aynı kaldığı yer olarak devam eder. Ana sayfada "Kaldığın yerden devam et" kartıyla son açtığın sayfaya dönersin.
 
 ## Akademik İçerik (Gerçek Sayılar)
 
@@ -66,7 +68,18 @@ Uçtan uca testler (Playwright, sistemdeki Google Chrome'u kullanır; önce `npm
 ```bash
 node scripts/qa.mjs          # 47 kontrol: dashboard, pratik, sınav, yanlışlar, notlar, kartlar, klasik, modlar, PWA, mobil taşma
 node scripts/qa-offline.mjs  # service worker + çevrimdışı test (4 kontrol)
+node scripts/qa-admin.mjs    # /admin + Worker API + ziyaretçi kimliği + devam et (wrangler dev gerekir: npx wrangler dev --port 8787)
 ```
+
+## Yönetim Paneli ve Analitik (`/admin`)
+
+- Adres: `https://<yayin-adresi>/admin` → 6 haneli PIN: **213900** (giriş oturumluk `sessionStorage`'da tutulur; "Çıkış" ile kapanır).
+- Toplanan olaylar: `pageview` (her sayfa geçişi) ve `click` (buton/bağlantı tıklamaları; etiket + sayfa). İstemci tarafı `src/lib/analytics.ts`, toplama `workers/worker.ts` + `Analytics` Durable Object (SQLite). Son 6.000 olay tutulur.
+- Ziyaretçi kimliği: rastgele `v-…` (çerez `sya_vid` 1 yıl + LocalStorage). Kişisel veri toplanmaz.
+- API: `POST /api/track` (olay kaydı), `GET /api/stats?key=213900&since=<ms>` (özet). Yanlış anahtar 403 döner.
+- Not: PIN istemci tarafında kontrol edilir ve API anahtarı pakette yer alır; amaç pratik kullanım içgörüsüdür, kurumsal güvenlik değildir. Daha güçlü koruma için Cloudflare Access önerilir.
+
+Yerel test: `npx wrangler dev --port 8787` (dist + Worker + DO'yu birlikte çalıştırır) → `http://127.0.0.1:8787/admin`.
 
 ## Cloudflare Pages ile Ücretsiz Yayınlama
 
@@ -118,7 +131,9 @@ git push -u origin main
 
 ```
 satis-akademi/
-├─ wrangler.jsonc             # Cloudflare Workers static assets (dist + SPA fallback)
+├─ workers/
+│  └─ worker.ts               # Cloudflare Worker: /api/track, /api/stats + Analytics Durable Object (SQLite)
+├─ wrangler.jsonc             # Cloudflare Workers static assets (dist + SPA fallback + DO binding)
 ├─ public/
 │  └─ icons/                  # PWA ikonları (192, 512, apple-touch)
 ├─ scripts/
