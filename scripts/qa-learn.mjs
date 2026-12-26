@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:8787'
 const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } })
+await ctx.addInitScript(() => { try { localStorage.setItem('sya-onboarded', '1') } catch { /* yok */ } })
 const page = await ctx.newPage()
 const errors = []
 page.on('pageerror', e => errors.push(String(e).slice(0, 140)))

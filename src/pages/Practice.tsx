@@ -6,6 +6,7 @@ import type { MCQ } from '../data'
 import { actions, useStore } from '../lib/store'
 import { shuffle, shuffleOptions, uid } from '../lib/utils'
 import { Badge, Card, DiffBadge, PageHeader, Progress, TopicBadge } from '../components/ui'
+import { confirmDialog, withPreparing } from '../components/Feedback'
 
 type RunQ = MCQ & { order: number[]; answerIdx: number }
 type Phase = 'setup' | 'run' | 'done'
@@ -178,7 +179,7 @@ export default function Practice() {
                 <input type="checkbox" checked={s.shuffleOpts} onChange={e => actions.setShuffleOpts(e.target.checked)} className="h-4 w-4 accent-[#12345f]" />
                 Seçenekleri karıştır
               </label>
-              <button disabled={counts.total === 0} onClick={() => start()} className="btn-primary mt-4 w-full"><Play size={16} /> Testi Başlat</button>
+              <button disabled={counts.total === 0} onClick={() => { void withPreparing('Sorular hazırlanıyor…', () => start()) }} className="btn-primary mt-4 w-full"><Play size={16} /> Testi Başlat</button>
               <div className="mt-3 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
                 Öğrenme modu: bir seçeneğe bastığında doğru/yanlış anında gösterilir, açıklama ve kaynak sayfa açılır. Klavye: <b>1–5</b> seçim, <b>Enter</b> sonraki soru.
               </div>
@@ -196,7 +197,7 @@ export default function Practice() {
     return (
       <div className="fade-in">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <button onClick={() => { if (confirm('Testten çıkılsın mı? İlerleme kaydedilir.')) setPhase('done') }} className="btn-ghost !py-2 text-xs"><ArrowLeft size={15} /> Çıkış</button>
+          <button onClick={async () => { if (await confirmDialog({ title: 'Testten çıkılsın mı?', message: 'Cevapladığın sorular kaydedilir; kalan sorular boş sayılır.', confirmText: 'Çık', cancelText: 'Devam et' })) setPhase('done') }} className="btn-ghost !py-2 text-xs"><ArrowLeft size={15} /> Çıkış</button>
           <div className="text-sm font-medium text-slate-600 dark:text-slate-300">Soru <b>{idx + 1}</b> / {pool.length}</div>
           <div className="flex items-center gap-1 text-xs">
             <span className="font-semibold text-emerald-600 dark:text-emerald-400">{correctCount} doğru</span>
@@ -234,7 +235,7 @@ export default function Practice() {
           </div>
 
           {selected !== null && (
-            <div className={`fade-in mt-5 rounded-2xl border p-4 ${correct ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-500/10' : 'border-rose-200 bg-rose-50/70 dark:border-rose-800 dark:bg-rose-500/10'}`}>
+            <div className={`fade-in mt-5 rounded-2xl border p-4 ${correct ? 'pulse-ok border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-500/10' : 'shake border-rose-200 bg-rose-50/70 dark:border-rose-800 dark:bg-rose-500/10'}`}>
               <div className={`flex items-center gap-2 font-semibold ${correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
                 {correct ? <CheckCircle2 size={19} /> : <XCircle size={19} />}
                 {correct ? 'Doğru cevap!' : `Yanlış. Doğru cevap: ${LETTERS[cur.answerIdx]} — ${cur.o[cur.answerIdx]}`}

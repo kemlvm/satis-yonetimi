@@ -4,7 +4,8 @@ import {
   Brain, RotateCcw, CheckCircle2, XCircle, RefreshCw, ArrowRight, BookOpen, Layers, BarChart3, Target, AlertTriangle, Play, Sparkles,
 } from 'lucide-react'
 import { mcqs, TOPIC_NAMES, TOPIC_SHORT } from '../data'
-import { actions, useStore } from '../lib/store'
+import { actions, getState, useStore } from '../lib/store'
+import { withPreparing, toast } from '../components/Feedback'
 import { shuffle, normTr, fmtDate, uid } from '../lib/utils'
 import {
   confusionPairs, correctText, difficultyStats, dueLabel, last7, recallDue, recallMastered, recallScheduled, topicProfiles, weakSubs, wrongCardId, type Item, type RecallRow,
@@ -94,6 +95,7 @@ function RecallTab() {
     setResult(ok ? 'ok' : 'no')
     actions.recordAnswer(it.id, ok, session, i, it.o[i])
     setDone(d => [...d, { id: it.id, ok }])
+    if (ok && getState().qstats[it.id]?.mastered) toast('Üst üste 3 doğru: bu soruyu öğrendin! 🎉', 'success')
   }
   function answerTf(v: boolean) {
     if (!it || it.kind !== 'tf' || result !== 'idle') return
@@ -102,6 +104,7 @@ function RecallTab() {
     setResult(ok ? 'ok' : 'no')
     actions.recordAnswer(it.id, ok, session, v ? 0 : 1, v ? 'Doğru' : 'Yanlış')
     setDone(d => [...d, { id: it.id, ok }])
+    if (ok && getState().qstats[it.id]?.mastered) toast('Üst üste 3 doğru: bu soruyu öğrendin! 🎉', 'success')
   }
   function answerBlank() {
     if (!it || it.kind !== 'blank' || result !== 'idle' || !text.trim()) return
@@ -110,6 +113,7 @@ function RecallTab() {
     setResult(ok ? 'ok' : 'no')
     actions.recordAnswer(it.id, ok, session, null, text)
     setDone(d => [...d, { id: it.id, ok }])
+    if (ok && getState().qstats[it.id]?.mastered) toast('Üst üste 3 doğru: bu soruyu öğrendin! 🎉', 'success')
   }
   function next() {
     if (idx + 1 < queue.length) { setIdx(idx + 1); setSelected(null); setChosenTf(null); setText(''); setResult('idle') }
@@ -171,7 +175,7 @@ function RecallTab() {
           )}
 
           {result !== 'idle' && (
-            <div className={`fade-in mt-4 rounded-xl border p-4 ${ok ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-500/10' : 'border-rose-200 bg-rose-50/70 dark:border-rose-800 dark:bg-rose-500/10'}`}>
+            <div className={`fade-in mt-4 rounded-xl border p-4 ${ok ? 'pulse-ok border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-500/10' : 'shake border-rose-200 bg-rose-50/70 dark:border-rose-800 dark:bg-rose-500/10'}`}>
               <div className={`flex items-center gap-2 font-semibold ${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
                 {ok ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
                 {ok ? 'Hatırladın! Aralık uzatıldı.' : `Unutmuşsun. Doğru cevap: ${correctText(it)}`}
@@ -216,7 +220,7 @@ function RecallTab() {
                 <p className="muted mt-1 text-sm">Yanlış yaptığın soruları tekrar çöz. Doğru cevapladıkça sonraki tekrar aralığı uzar: 1 → 3 → 7 → 14 gün. Üst üste 3 farklı oturumda doğru → öğrenildi.</p>
               </div>
               <div className="flex flex-col items-stretch gap-2">
-                <button disabled={rows.length === 0} onClick={start} className="btn-primary text-sm"><Play size={16} /> Hatırlamaya başla ({rows.length})</button>
+                <button disabled={rows.length === 0} onClick={() => { void withPreparing('Hatırlama hazırlanıyor…', () => start()) }} className="btn-primary text-sm"><Play size={16} /> Hatırlamaya başla ({rows.length})</button>
                 <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <input type="checkbox" checked={includeFuture} onChange={e => setIncludeFuture(e.target.checked)} className="h-4 w-4 accent-[#12345f]" /> Randevulu yanlışları da kat ({sched.length})
                 </label>

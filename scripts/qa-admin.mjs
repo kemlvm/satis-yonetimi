@@ -9,6 +9,7 @@ const errors = []
 
 // --- Tarayıcı 1: Chrome masaüstü ---
 const c1 = await b.newContext({ viewport: { width: 1280, height: 900 } })
+await c1.addInitScript(() => { try { localStorage.setItem('sya-onboarded', '1') } catch { /* yok */ } })
 const p1 = await c1.newPage()
 p1.on('pageerror', e => errors.push('p1: ' + String(e).slice(0, 120)))
 await p1.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
@@ -19,11 +20,12 @@ ok('Ziyaretçi kimliği oluştu (localStorage + çerez)', !!vid1 && ck1, vid1 ??
 
 // Nota git, tıklama yap, ana sayfaya dön → "Kaldığın yerden devam et"
 await p1.goto(BASE + '/notlar/b07', { waitUntil: 'domcontentloaded' })
-await p1.waitForTimeout(300)
+await p1.getByRole('button', { name: /Tamamlandı işaretle/ }).waitFor({ timeout: 6000 })
 await p1.getByRole('button', { name: /Tamamlandı işaretle/ }).click()
-await p1.waitForTimeout(200)
+await p1.waitForTimeout(250)
 await p1.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
-await p1.waitForTimeout(300)
+await p1.getByText('Kaldığın yerden devam et').first().waitFor({ timeout: 6000 }).catch(() => {})
+await p1.waitForTimeout(150)
 const homeTxt = await p1.locator('body').innerText()
 ok('Ana sayfada "Kaldığın yerden devam et" kartı', homeTxt.includes('Kaldığın yerden devam et') && homeTxt.includes('B07'))
 await p1.getByRole('link', { name: /Kaldığın yerden devam et/ }).first().click()
@@ -41,13 +43,16 @@ await p1b.close()
 const c2 = await b.newContext({
   viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
 })
+await c2.addInitScript(() => { try { localStorage.setItem('sya-onboarded', '1') } catch { /* yok */ } })
 const p2 = await c2.newPage()
 await p2.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
 await p2.waitForTimeout(400)
 const vid2 = await p2.evaluate(() => localStorage.getItem('sya-vid'))
 ok('Farklı tarayıcı farklı kimlik aldı', !!vid2 && vid2 !== vid1)
-await p2.getByText('Hızlı Test (10)').first().click()   // tıklama takibi
-await p2.waitForTimeout(500)
+await p2.getByRole('button', { name: /Hızlı Test/ }).first().click()
+await p2.waitForTimeout(300)
+await p2.getByRole('dialog').getByRole('button', { name: 'Başla', exact: true }).click()
+await p2.waitForTimeout(600)
 await p2.getByText('Soru 1 / 10').waitFor({ timeout: 5000 }).catch(() => {})
 await p2.keyboard.press('1'); await p2.waitForTimeout(200)
 ok('Tarayıcı 2 test akışını açtı', (await p2.locator('body').innerText()).includes('Soru 1 / 10'))

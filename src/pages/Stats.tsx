@@ -4,6 +4,7 @@ import { mcqs, TOPIC_NAMES, TOPIC_SHORT } from '../data'
 import { actions, useStore, getState, defaultState } from '../lib/store'
 import { downloadJson, fmtDate, fmtMinutes, fmtDuration, todayKey } from '../lib/utils'
 import { Badge, Card, PageHeader, Progress } from '../components/ui'
+import { confirmDialog, toast } from '../components/Feedback'
 
 export default function Stats() {
   const s = useStore()
@@ -38,29 +39,34 @@ export default function Stats() {
     const data = { app: 'satis-akademi', exportedAt: new Date().toISOString(), state: getState() }
     downloadJson(`satis-akademi-yedek-${todayKey()}.json`, data)
     setMsg('Yedek indirildi. Dosyayı güvenli bir yerde saklayabilirsin.')
+    toast('Yedek indirildi', 'success')
   }
   function importBackup(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]
     if (!f) return
     const reader = new FileReader()
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result))
         const st = parsed.state ?? parsed
         if (!st || typeof st !== 'object' || !st.qstats) throw new Error('bad')
-        if (!confirm('Yedek içe aktarılacak ve mevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?')) return
+        const ok = await confirmDialog({ title: 'Yedek geri yüklensin mi?', message: 'Yedek içe aktarılacak ve mevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?', confirmText: 'Geri yükle', cancelText: 'Vazgeç' })
+        if (fileRef.current) fileRef.current.value = ''
+        if (!ok) return
         actions.importState(st)
         setMsg('Yedek başarıyla geri yüklendi.')
-      } catch { setMsg('Hata: Geçersiz yedek dosyası.') }
-      if (fileRef.current) fileRef.current.value = ''
+        toast('Yedek başarıyla geri yüklendi', 'success')
+        window.setTimeout(() => window.location.reload(), 600)
+      } catch { setMsg('Hata: Geçersiz yedek dosyası.'); toast('Geçersiz yedek dosyası', 'error'); if (fileRef.current) fileRef.current.value = '' }
     }
     reader.readAsText(f)
   }
-  function resetAll() {
-    if (!confirm('TÜM ilerleme, yanlışlar, favoriler, notlar ve sınav geçmişi silinecek. Bu işlem geri alınamaz. Emin misin?')) return
-    if (!confirm('Son onay: tüm veriler sıfırlanacak. Devam edilsin mi?')) return
+  async function resetAll() {
+    const ok = await confirmDialog({ title: 'Tüm veriler sıfırlansın mı?', message: 'İlerleme, yanlışlar, favoriler, notlar, kartlar ve sınav geçmişi silinecek. Bu işlem geri alınamaz.', confirmText: 'Evet, sıfırla', cancelText: 'Vazgeç', danger: true })
+    if (!ok) return
     actions.resetAll()
     setMsg('Tüm veriler sıfırlandı.')
+    toast('Tüm veriler sıfırlandı', 'info')
   }
 
   return (

@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { Timer, Flag, ChevronLeft, ChevronRight, CheckCircle2, XCircle, MinusCircle, ListChecks, BookOpen, Play } from 'lucide-react'
 import { mcqs, TOPIC_NAMES, TOPIC_SHORT } from '../data'
 import type { MCQ } from '../data'
-import { actions, useStore } from '../lib/store'
+import { actions, getState, useStore } from '../lib/store'
+import { burstConfetti } from '../lib/confetti'
+import { confirmDialog, toast, withPreparing } from '../components/Feedback'
 import { fmtDuration, shuffle, shuffleOptions, uid } from '../lib/utils'
 import { Badge, Card, PageHeader, Progress, TopicBadge } from '../components/ui'
 
@@ -97,6 +99,29 @@ export default function Exam() {
     setAnswers(next)
   }
 
+  async function askFinish(lastQuestion = false) {
+    const blank = answersRef.current.filter(a => a === null).length
+    const ok = await confirmDialog({
+      title: lastQuestion ? 'Son soru. Sınav bitirilsin mi?' : 'Sınav bitirilsin mi?',
+      message: blank > 0 ? `${blank} soru boş kaldı. Bitirdiğinde cevapların değerlendirilir ve açıklamalı çözümler gösterilir.` : 'Tüm soruları cevapladın. Sınavı bitirip sonucu görelim mi?',
+      confirmText: 'Sınavı bitir', cancelText: 'Devam et', danger: blank > 0,
+    })
+    if (ok) finish()
+  }
+
+  // Sonuç ekranı: konfeti + kısa değerlendirme bildirimi
+  const celebrated = useRef(false)
+  useEffect(() => {
+    if (phase !== 'result' || celebrated.current) return
+    const le = getState().lastExam
+    if (le && le.type === 'exam' && le.total > 0) {
+      celebrated.current = true
+      if (le.score >= 80) { burstConfetti(); toast(`Harika! ${le.score} puan 🎉`, 'success') }
+      else if (le.score >= 50) toast(`${le.score} puan — eksik konulara dönmek için iyi bir noktadasın.`, 'info')
+      else toast(`${le.score} puan — yanlışlarını Öğrenme Merkezi'nde hatırla.`, 'info')
+    }
+  }, [phase])
+
   // Klavye
   useEffect(() => {
     if (!running) return
@@ -168,7 +193,7 @@ export default function Exam() {
                 <li>• Sınav sırasında doğru cevap gösterilmez.</li>
                 <li>• Bitince tüm soruların açıklamalı çözümü ve konu raporu açılır.</li>
               </ul>
-              <button disabled={filtered.length === 0} onClick={start} className="btn-primary mt-4 w-full"><Play size={16} /> Sınavı Başlat</button>
+              <button disabled={filtered.length === 0} onClick={() => { void withPreparing('Sınav hazırlanıyor…', () => start()) }} className="btn-primary mt-4 w-full"><Play size={16} /> Sınavı Başlat</button>
               {notice && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{notice}</p>}
             </Card>
           </div>
@@ -192,7 +217,7 @@ export default function Exam() {
                 <Timer size={15} /> {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
               </span>
             )}
-            <button onClick={() => { if (confirm(`Sınav bitirilsin mi? ${answers.length - answered} soru boş.`)) finish() }} className="btn-primary !py-2 text-xs">Sınavı Bitir</button>
+            <button onClick={() => { void askFinish() }} className="btn-primary !py-2 text-xs">Sınavı Bitir</button>
           </div>
         </div>
         <Progress value={(answered / pool.length) * 100} className="mb-4" />
@@ -226,7 +251,7 @@ export default function Exam() {
               <button disabled={idx === 0} onClick={() => setIdx(i => i - 1)} className="btn-ghost text-sm"><ChevronLeft size={16} /> Önceki</button>
               {idx + 1 < pool.length
                 ? <button onClick={() => setIdx(i => i + 1)} className="btn-primary text-sm">Sonraki <ChevronRight size={16} /></button>
-                : <button onClick={() => { if (confirm('Son soru. Sınav bitirilsin mi?')) finish() }} className="btn-primary text-sm">Sınavı Bitir</button>}
+                : <button onClick={() => { void askFinish(true) }} className="btn-primary text-sm">Sınavı Bitir</button>}
             </div>
           </div>
 

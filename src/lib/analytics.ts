@@ -97,6 +97,7 @@ export function track(type: EvType, path: string, label: string) {
 
 export function saveLastLocation(path: string) {
   if (path.startsWith('/admin')) return
+  if (path === '/' || path === '') return // ana sayfa, kaldığın yeri ezmesin
   try { localStorage.setItem(LAST_LOC, JSON.stringify({ path, at: Date.now() })) } catch { /* yok */ }
 }
 export function getLastLocation(): { path: string; at: number } | null {

@@ -24,6 +24,7 @@ export type State = {
   classicalDone: Record<string, boolean>
   daily: Record<string, DayStat>
   goal: number
+  lineHeight: number
   theme: 'light' | 'dark'
   fontScale: number
   shuffleOpts: boolean
@@ -36,7 +37,7 @@ const KEY = 'sya-state-v1'
 
 export const defaultState: State = {
   v: 1, completed: [], favTopics: [], notes: {}, favQ: [], qstats: {}, exams: [], cards: {}, classicalDone: {}, daily: {},
-  goal: 20, theme: 'light', fontScale: 1, shuffleOpts: true, lastTopic: null, lastAt: 0, lastExam: null,
+  goal: 20, lineHeight: 1.7, theme: 'light', fontScale: 1, shuffleOpts: true, lastTopic: null, lastAt: 0, lastExam: null,
 }
 
 function load(): State {
@@ -156,6 +157,7 @@ export const actions = {
   setGoal(n: number) { setState(s => ({ ...s, goal: Math.max(5, Math.min(200, n)) })) },
   setTheme(t: 'light' | 'dark') { applyTheme(t); setState(s => ({ ...s, theme: t })) },
   setFontScale(n: number) { setState(s => ({ ...s, fontScale: Math.max(0.85, Math.min(1.4, Math.round(n * 100) / 100)) })) },
+  setLineHeight(n: number) { setState(s => ({ ...s, lineHeight: Math.max(1.4, Math.min(2.2, Math.round(n * 10) / 10)) })) },
   setShuffleOpts(v: boolean) { setState(s => ({ ...s, shuffleOpts: v })) },
   importState(obj: Partial<State>) {
     const merged: State = { ...defaultState, ...obj, v: 1 }

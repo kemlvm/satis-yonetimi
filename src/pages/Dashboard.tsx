@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import {
   BookOpen, CheckCircle2, ListChecks, Target, Clock, Flame, ArrowRight, Play, Timer, XCircle, TrendingUp, AlertTriangle, Layers, Zap, Brain, RotateCcw,
 } from 'lucide-react'
@@ -8,11 +9,29 @@ import { mcqs, tfs, blankQs, classical, topics, TOPIC_NAMES } from '../data'
 import { StatCard, Progress, PageHeader, topicName } from '../components/ui'
 import { fmtMinutes, todayKey } from '../lib/utils'
 import { getLastLocation, routeLabel, track } from '../lib/analytics'
+import { Modal, toast, withPreparing } from '../components/Feedback'
+import { burstConfetti } from '../lib/confetti'
 
 export default function Dashboard() {
   const s = useStore()
   const nav = useNavigate()
   const day = s.daily[todayKey()] ?? { solved: 0, correct: 0, seconds: 0 }
+  const [qtOpen, setQtOpen] = useState(false)
+  const [qtCount, setQtCount] = useState(10)
+  const prevSolved = useRef(day.solved)
+  // Günlük hedef tamamlanınca konfeti + bildirim
+  useEffect(() => {
+    const prev = prevSolved.current
+    prevSolved.current = day.solved
+    if (s.goal > 0 && day.solved >= s.goal && prev < s.goal) {
+      burstConfetti()
+      toast(`Günlük hedef tamamlandı: ${day.solved}/${s.goal} 🎉`, 'success')
+    }
+  }, [day.solved, s.goal])
+  async function startQuick() {
+    setQtOpen(false)
+    await withPreparing('Sorular hazırlanıyor…', () => nav(`/pratik?auto=${qtCount}`))
+  }
   const totalSeconds = Object.values(s.daily).reduce((a, d) => a + d.seconds, 0)
   const completed = s.completed.length
   const poolTotal = mcqs.length + tfs.length + blankQs.length
@@ -63,8 +82,8 @@ export default function Dashboard() {
         sub="Satış Yönetimi Akademi — sınav hazırlığına kaldığın yerden devam et."
         right={
           <>
-            <Link to="/pratik?auto=10" className="btn-primary"><Play size={16} /> Hızlı Test (10)</Link>
-            <Link to="/sinav" className="btn-ghost"><Timer size={16} /> Deneme Sınavı</Link>
+            <button onClick={() => setQtOpen(true)} className="btn-primary press"><Play size={16} /> Hızlı Test</button>
+            <Link to="/sinav" className="btn-ghost press"><Timer size={16} /> Deneme Sınavı</Link>
           </>
         }
       />
@@ -85,7 +104,7 @@ export default function Dashboard() {
       )}
 
       {/* Bugünkü hedef */}
-      <div className="card mb-4 overflow-hidden bg-gradient-to-br from-[#12345f] to-[#1c4a80] p-5 text-white dark:from-slate-900 dark:to-slate-800">
+      <div className="aurora card mb-4 overflow-hidden bg-gradient-to-br from-[#12345f] to-[#1c4a80] p-5 text-white dark:from-slate-900 dark:to-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-medium text-blue-100"><Target size={16} /> Günlük çalışma hedefi</div>
@@ -200,28 +219,28 @@ export default function Dashboard() {
           <div className="card p-5">
             <div className="h2 mb-3">Hızlı başla</div>
             <div className="space-y-2">
-              <Link to="/pratik?auto=10" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
+              <Link to="/pratik?auto=10" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 lift hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><Zap size={18} /></div>
                 <div>
                   <div className="text-sm font-semibold">Hızlı test — 10 soru</div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">Karma, anında açıklamalı</div>
                 </div>
               </Link>
-              <Link to="/pratik" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
+              <Link to="/pratik" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 lift hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#12345f]/10 text-[#12345f] dark:bg-blue-500/15 dark:text-blue-300"><ListChecks size={18} /></div>
                 <div>
                   <div className="text-sm font-semibold">Filtreli test oluştur</div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">Konu, zorluk, yanlışlar, favoriler</div>
                 </div>
               </Link>
-              <Link to="/sinav" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
+              <Link to="/sinav" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 lift hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"><Timer size={18} /></div>
                 <div>
                   <div className="text-sm font-semibold">Deneme sınavı</div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">Süreli, 10–100 soru, rapor</div>
                 </div>
               </Link>
-              <Link to="/kartlar" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
+              <Link to="/kartlar" className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 lift hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/60">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"><Layers size={18} /></div>
                 <div>
                   <div className="text-sm font-semibold">Kavram kartları</div>
@@ -282,6 +301,23 @@ export default function Dashboard() {
       <div className="mt-6 text-center text-[11px] text-slate-400 dark:text-slate-500">
         Kaynak: Satış ve Satış Yönetimi — İslamoğlu &amp; Altunışık (2014) • Notlar özgün özetlerdir • Veriler cihazında (LocalStorage) saklanır
       </div>
+
+      {/* Hızlı Test kurulum modalı */}
+      <Modal
+        open={qtOpen} onClose={() => setQtOpen(false)} title="Hızlı Test" sheet
+        footer={<>
+          <button onClick={() => setQtOpen(false)} className="btn-ghost text-sm">Vazgeç</button>
+          <button onClick={() => { void startQuick() }} className="btn-primary text-sm"><Play size={15} /> Başla</button>
+        </>}
+      >
+        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">Karma sorulardan hızlı bir test oluştur. Her soruda anında açıklamalı çözüm, kaynak sayfa ve ders notu bağlantısı görürsün.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[10, 20, 30].map(n => (
+            <button key={n} onClick={() => setQtCount(n)} className={`chip press !px-4 !py-2 text-sm ${qtCount === n ? 'bg-[#12345f] text-white dark:bg-blue-600' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>{n} soru</button>
+          ))}
+        </div>
+        <div className="mt-3 text-xs text-slate-500 dark:text-slate-400">Klavye: <kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:bg-slate-800">1–5</kbd> seçim, <kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] dark:bg-slate-800">Enter</kbd> sonraki soru.</div>
+      </Modal>
     </div>
   )
 }

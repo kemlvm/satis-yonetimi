@@ -6,9 +6,32 @@ export function Md({ text, className = '' }: { text: string; className?: string 
   const html = useMemo(() => {
     const cleaned = text.replace(/\u{1F9E0}/gu, 'HAFIZA: ').replace(/⚠️/gu, 'DİKKAT: ').replace(/🎯/gu, 'SINAV: ')
     const html = marked.parse(cleaned, { gfm: true, breaks: false, async: false }) as string
-    return html.replace(/==(.+?)==/g, '<mark>$1</mark>')
+    let out = html.replace(/==(.+?)==/g, '<mark>$1</mark>')
+    // Okuma kolaylığı: HAFIZA / SINAV / DİKKAT paragraflarını callout kutusuna çevir
+    out = out.replace(/<p>HAFIZA:\s*([\s\S]*?)<\/p>/g, '<div class="callout callout-memo"><span class="callout-tag">Hafıza</span>$1</div>')
+    out = out.replace(/<p>SINAV:\s*([\s\S]*?)<\/p>/g, '<div class="callout callout-exam"><span class="callout-tag">Sınav</span>$1</div>')
+    out = out.replace(/<p>DİKKAT:\s*([\s\S]*?)<\/p>/g, '<div class="callout callout-warn"><span class="callout-tag">Dikkat</span>$1</div>')
+    out = out.replace(/<h2>SINAV:\s*([\s\S]*?)<\/h2>/g, '<h2 class="exam-note-title">$1</h2>')
+    return out
   }, [text])
   return <div className={`notes ${className}`} dangerouslySetInnerHTML={{ __html: html }} />
+}
+
+/** Sayfa yüklenirken iskelet (Suspense fallback) */
+export function PageSkeleton() {
+  return (
+    <div className="page-body space-y-4" aria-label="Yükleniyor">
+      <div className="skeleton h-8 w-52" />
+      <div className="skeleton h-4 w-80 max-w-full" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map(i => <div key={i} className="skeleton h-20" />)}
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2"><div className="skeleton h-36" /><div className="skeleton h-48" /></div>
+        <div className="space-y-4"><div className="skeleton h-56" /><div className="skeleton h-36" /></div>
+      </div>
+    </div>
+  )
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {

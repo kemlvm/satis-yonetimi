@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'
 const BASE = 'http://localhost:4173'
 const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } })
+await ctx.addInitScript(() => { try { localStorage.setItem('sya-onboarded', '1') } catch { /* yok */ } })
 const p = await ctx.newPage()
 let fails = 0
 const ok = (n, c, i = '') => { console.log(c ? 'PASS' : 'FAIL', n, i); if (!c) fails++ }

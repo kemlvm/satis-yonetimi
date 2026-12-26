@@ -9,12 +9,11 @@ import { actions, getState } from './lib/store'
 // Tema başlangıç
 document.documentElement.classList.toggle('dark', getState().theme === 'dark')
 
-registerSW({
+const updateSW = registerSW({
   immediate: true,
-  onNeedRefresh() {
-    // Yeni sürüm hazır: otomatik güncelle (registerType: autoUpdate)
-  },
+  onNeedRefresh() { window.dispatchEvent(new Event('sya:update-ready')) },
 })
+window.addEventListener('sya:apply-update', () => { void updateSW(true) })
 
 // Çalışma süresi sayacı: sayfa görünürken her 10 saniyede bir ekle
 let lastTick = Date.now()
