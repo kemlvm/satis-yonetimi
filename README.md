@@ -80,13 +80,27 @@ node scripts/qa-offline.mjs  # service worker + çevrimdışı test (4 kontrol)
    - **Node version:** 20+ (ortam değişkeni: `NODE_VERSION=20`)
 4. **Save and Deploy.** Her push'ta otomatik yayınlanır. `public/_redirects` (`/* /index.html 200`) SPA yönlendirmesini sağlar.
 
-### Yöntem 2 — Doğrudan yükleme (Wrangler)
+### Yöntem 2 — Workers Builds (Cloudflare'deki "Set up your application / Configure your Worker project" ekranı)
+Repo'da `wrangler.jsonc` vardır: `assets.directory = ./dist` ve `not_found_handling = single-page-application` (SPA rotaları için). Ayarlar:
+
+| Alan | Değer |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` (varsayılan) |
+| Root directory | `/` (varsayılan) |
+| Build output directory | `dist` (alan varsa; `wrangler.jsonc` zaten `./dist`'i gösterir) |
+| Ortam değişkeni (isteğe bağlı) | `NODE_VERSION=20` |
+
+`Save and Deploy` → yayın adresi: `https://satis-yonetimi.<hesap-alt-alani>.workers.dev`
+
+### Yöntem 3 — Doğrudan yükleme (Wrangler CLI)
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name=satis-akademi
+npx wrangler deploy
 ```
 
-Yayın sonrası adres: `https://satis-akademi.pages.dev`
+### Yöntem 4 — Cloudflare Pages (klasik)
+Workers & Pages → **Create → Pages → Connect to Git** → Build command `npm run build`, Build output directory `dist`. `public/_redirects` SPA yönlendirmesini sağlar.
 
 ## GitHub'a Push
 
