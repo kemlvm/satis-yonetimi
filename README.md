@@ -78,7 +78,7 @@ node scripts/qa-offline.mjs  # service worker + çevrimdışı test (4 kontrol)
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
    - **Node version:** 20+ (ortam değişkeni: `NODE_VERSION=20`)
-4. **Save and Deploy.** Her push'ta otomatik yayınlanır. `public/_redirects` (`/* /index.html 200`) SPA yönlendirmesini sağlar.
+4. **Save and Deploy.** Her push'ta otomatik yayınlanır. (Not: Workers static assets `_redirects` kuralı kullanmaz; SPA yönlendirmesi `wrangler.jsonc` içindeki `not_found_handling: single-page-application` ile yapılır.)
 
 ### Yöntem 2 — Workers Builds (Cloudflare'deki "Set up your application / Configure your Worker project" ekranı)
 Repo'da `wrangler.jsonc` vardır: `assets.directory = ./dist` ve `not_found_handling = single-page-application` (SPA rotaları için). Ayarlar:
@@ -100,7 +100,7 @@ npx wrangler deploy
 ```
 
 ### Yöntem 4 — Cloudflare Pages (klasik)
-Workers & Pages → **Create → Pages → Connect to Git** → Build command `npm run build`, Build output directory `dist`. `public/_redirects` SPA yönlendirmesini sağlar.
+Workers & Pages → **Create → Pages → Connect to Git** → Build command `npm run build`, Build output directory `dist`. (Pages kullanılırsa SPA fallback için `public/_redirects` dosyasına `/* /index.html 200` satırı yeniden eklenmelidir; Workers'ta gerekmez, hatta hata verir.)
 
 ## GitHub'a Push
 
@@ -118,8 +118,8 @@ git push -u origin main
 
 ```
 satis-akademi/
+├─ wrangler.jsonc             # Cloudflare Workers static assets (dist + SPA fallback)
 ├─ public/
-│  ├─ _redirects              # SPA fallback (Cloudflare Pages)
 │  └─ icons/                  # PWA ikonları (192, 512, apple-touch)
 ├─ scripts/
 │  ├─ build-data.py           # CALISMA_NOTLARI Markdown → src/data/*.json
