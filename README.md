@@ -18,6 +18,7 @@
 - **İlerleme ve Ayarlar:** Konu bazlı başarı grafikleri, sınav geçmişi, gün serisi, günlük hedef, açık/koyu tema, yazı boyutu, **JSON yedek indir / geri yükle**, onaylı tam sıfırlama.
 - **PWA:** Manifest, service worker (Workbox precache), uygulama ikonları (192/512/apple-touch), otomatik güncelleme (`autoUpdate`), **çevrimdışı çalışma** (ilk yüklemeden sonra notlar, sorular, test sonuçları kaydı dâhil).
 - **Tasarım:** Beyaz–füme–lacivert palet, Notion/Linear/Quizlet sadeliği; masaüstünde sol sidebar, mobilde alt navigasyon + "Daha Fazla" sayfası; iOS güvenli alan desteği; erişilebilir kontrast; yumuşak geçişler.
+- **Öğrenme Merkezi (`/tekrar`):** Yanlışlardan öğrenme modülleri. **Hatırla:** yanlış yapılan sorular hatırlama kuyruğuna girer; doğru cevaplandıkça tekrar aralığı 1 → 3 → 7 → 14 gün uzar, üst üste 3 farklı oturumda doğru → "öğrenildi"; randevulu bekleyenler ve öğrenilenler listelenir. **Hata Analizi:** en çok karıştırılan seçenek çiftleri ("yanlış seçtiğin → doğrusu"), en çok yanlış yapılan alt konular, zorluk seviyesine göre başarı, son 7 gün grafiği. **Öğrenme Profili:** konu başına seviye (Başlanmadı → Isınma/Zayıf → Gelişiyor → İyi → Usta), doğruluk, bekleyen yanlışlar ve kişisel öneri + aksiyon butonları. **Yanlış Kartlarım:** yanlış yapılan sorulardan üretilen aralıklı tekrar kartları. Dashboard'da "Öğrenme Merkezi" kartı (bugün hatırlanacaklar) ve Yanlışlarım'da sonraki hatırlama zamanı gösterilir. JSON yedek/geri yükleme bu verileri içerir.
 - **Yönetim Paneli (`/admin`):** 6 haneli PIN kapısı (**213900**); tüm ziyaretçilerin sayfa görüntüleme, tıklama, tarayıcı/işletim sistemi/cihaz dağılımı, "şu an aktif" ziyaretçi, ziyaretçi listesi (ilk/son görülme, sayfa, tık, son sayfa, CANLI) ve canlı olay akışı; 24 saat / 7 gün / tüm zamanlar; 10 saniyede otomatik yenileme. Veriler Cloudflare Worker + Durable Object (SQLite) içinde toplanır (`/api/track`, `/api/stats?key=...`); statik önizlemede API yoksa yalnızca bu tarayıcının yerel kayıtları gösterilir.
 - **Tarayıcıya özel kalıcı ilerleme:** İlerleme LocalStorage'da, ziyaretçi kimliği hem çerezde (`sya_vid`, 1 yıl) hem LocalStorage'da tutulur; çerezler/veriler silinene kadar aynı tarayıcı aynı kullanıcı ve aynı kaldığı yer olarak devam eder. Ana sayfada "Kaldığın yerden devam et" kartıyla son açtığın sayfaya dönersin.
 
@@ -69,6 +70,7 @@ Uçtan uca testler (Playwright, sistemdeki Google Chrome'u kullanır; önce `npm
 node scripts/qa.mjs          # 47 kontrol: dashboard, pratik, sınav, yanlışlar, notlar, kartlar, klasik, modlar, PWA, mobil taşma
 node scripts/qa-offline.mjs  # service worker + çevrimdışı test (4 kontrol)
 node scripts/qa-admin.mjs    # /admin + Worker API + ziyaretçi kimliği + devam et (wrangler dev gerekir: npx wrangler dev --port 8787)
+node scripts/qa-learn.mjs    # Öğrenme Merkezi: yanlış üret → hatırla → aralık ilerlemesi → analiz/profil/kartlar (wrangler dev gerekir)
 ```
 
 ## Yönetim Paneli ve Analitik (`/admin`)

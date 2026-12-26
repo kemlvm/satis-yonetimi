@@ -50,7 +50,7 @@ function TFMode() {
     setChosen(v)
     const ok = v === q.a
     if (ok) setCorrect(c => c + 1)
-    actions.recordAnswer(q.id, ok, session, v ? 0 : 1)
+    actions.recordAnswer(q.id, ok, session, v ? 0 : 1, v ? 'Doğru' : 'Yanlış')
   }
   function next() { setChosen(null); setIdx(i => (i + 1 < queue.length ? i + 1 : 0)) }
   function restart() { setQueue(shuffle(tfs)); setIdx(0); setChosen(null); setCorrect(0) }

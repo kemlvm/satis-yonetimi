@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import Admin from './pages/Admin'
+import Learning from './pages/Learning'
 import Dashboard from './pages/Dashboard'
 import Notes from './pages/Notes'
 import NoteDetail from './pages/NoteDetail'
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/pratik" element={<Practice />} />
         <Route path="/sinav" element={<Exam />} />
         <Route path="/yanlislar" element={<Wrong />} />
+        <Route path="/tekrar" element={<Learning />} />
         <Route path="/kartlar" element={<Flashcards />} />
         <Route path="/klasik" element={<Classical />} />
         <Route path="/modlar" element={<Modes />} />

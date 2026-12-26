@@ -81,7 +81,7 @@ export default function Practice() {
     if (selected !== null || !cur) return
     setSelected(i)
     const correct = i === cur.answerIdx
-    actions.recordAnswer(cur.id, correct, sessionRef.current, i)
+    actions.recordAnswer(cur.id, correct, sessionRef.current, i, cur.o[i])
     setResults(r => [...r, { id: cur.id, correct, chosen: i }])
   }
 

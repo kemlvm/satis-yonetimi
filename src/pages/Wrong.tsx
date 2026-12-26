@@ -4,6 +4,7 @@ import { XCircle, RotateCcw, CheckCircle2, BookOpen, RefreshCw, Trophy } from 'l
 import { mcqs, tfs, blankQs, TOPIC_NAMES, TOPIC_SHORT } from '../data'
 import { actions, useStore } from '../lib/store'
 import { fmtDate, normTr, uid } from '../lib/utils'
+import { dueLabel } from '../lib/learning'
 import { Badge, Card, PageHeader, TopicBadge, Empty } from '../components/ui'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E']
@@ -88,7 +89,8 @@ export default function Wrong() {
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button onClick={() => setReviewId(reviewId === item.id ? null : item.id)} className="btn-primary !py-1.5 text-xs"><RotateCcw size={14} /> {reviewId === item.id ? 'Kapat' : 'Tekrar çöz'}</button>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Öğrenme serisi: {Math.min(st.streak, 3)}/3 doğru</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">Öğrenme serisi: {Math.min(st.streak, 3)}/3 doğru • {st.mastered ? 'öğrenildi' : 'sonraki hatırlama: ' + dueLabel(st.due)}</span>
+                <Link to="/tekrar" className="text-xs font-medium text-[#12345f] hover:underline dark:text-blue-300">Hatırla →</Link>
                 <Link to={`/notlar/${item.topic}`} className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#12345f] hover:underline dark:text-blue-300"><BookOpen size={13} /> {TOPIC_SHORT[item.topic]} notu</Link>
               </div>
 
@@ -115,7 +117,7 @@ function Review({ item, session }: { item: Item; session: string }) {
             let cls = 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800'
             if (done) cls = isAns ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' : i === chosen ? 'border-rose-500 bg-rose-50 dark:bg-rose-500/10' : 'border-slate-200 opacity-60 dark:border-slate-800'
             return (
-              <button key={i} disabled={done} onClick={() => { setChosen(i); setDone(true); actions.recordAnswer(item.id, i === item.a, session, i) }}
+              <button key={i} disabled={done} onClick={() => { setChosen(i); setDone(true); actions.recordAnswer(item.id, i === item.a, session, i, item.o[i]) }}
                 className={`flex w-full items-start gap-2 rounded-lg border px-3 py-2 text-left text-sm ${cls}`}>
                 <b className="text-xs">{LETTERS[i]})</b> {o}
               </button>
@@ -127,7 +129,7 @@ function Review({ item, session }: { item: Item; session: string }) {
     )
   }
   if (item.kind === 'tf') {
-    const pick = (v: boolean) => { if (done) return; setChosen(v ? 1 : 0); setDone(true); actions.recordAnswer(item.id, v === item.a, session, v ? 0 : 1) }
+    const pick = (v: boolean) => { if (done) return; setChosen(v ? 1 : 0); setDone(true); actions.recordAnswer(item.id, v === item.a, session, v ? 0 : 1, v ? 'Doğru' : 'Yanlış') }
     return (
       <div className="fade-in mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
         <button disabled={done} onClick={() => pick(true)} className="btn-ghost text-sm">Doğru</button>

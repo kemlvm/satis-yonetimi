@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import { todayKey } from './utils'
 
-export type QStat = { seen: number; correct: number; wrong: number; last: number; lastWrong: number | null; streak: number; mastered: boolean; session: string | null }
+export type QStat = {
+  seen: number; correct: number; wrong: number; last: number; lastWrong: number | null; streak: number; mastered: boolean; session: string | null
+  lastWrongText?: string | null; box?: number; due?: number
+}
+export const RECALL_DAYS = [0, 1, 3, 7, 14]
+const DAY_MS = 24 * 3600 * 1000
 export type ExamRecord = { id: string; date: number; type: 'exam' | 'test'; total: number; correct: number; wrong: number; blank: number; score: number; duration: number; topics: string[] }
 export type CardStat = { box: number; due: number; reps: number; last: number; rating: number }
 export type DayStat = { solved: number; correct: number; seconds: number }
@@ -83,21 +88,32 @@ export const actions = {
     setState(s => ({ ...s, lastTopic: id, lastAt: Date.now() }))
   },
   /** Soru cevabını kaydeder. Doğru cevap farklı oturumlarda üst üste 3 kez ise öğrenildi sayılır. */
-  recordAnswer(id: string, correct: boolean, sessionId: string, wrongChoice?: number | null) {
+  recordAnswer(id: string, correct: boolean, sessionId: string, wrongChoice?: number | null, wrongText?: string | null) {
     const day = todayKey()
+    const now = Date.now()
     setState(s => {
       const prev: QStat = s.qstats[id] ?? { seen: 0, correct: 0, wrong: 0, last: 0, lastWrong: null, streak: 0, mastered: false, session: null }
-      const cur: QStat = { ...prev, seen: prev.seen + 1, last: Date.now() }
+      const cur: QStat = { ...prev, seen: prev.seen + 1, last: now }
+      const prevBox = prev.box ?? 0
       if (correct) {
         cur.correct = prev.correct + 1
         if (prev.session !== sessionId) { cur.streak = prev.streak + 1; cur.session = sessionId } else { cur.streak = Math.max(prev.streak, 1); cur.session = sessionId }
         cur.mastered = cur.streak >= 3
+        // Hatırlama zamanlaması: daha önce yanlış yapılmış soru doğru cevaplanınca aralık uzar (1 → 3 → 7 → 14 gün)
+        if (prev.wrong > 0) {
+          const nb = Math.min(4, prevBox + 1)
+          cur.box = nb
+          cur.due = now + RECALL_DAYS[nb] * DAY_MS
+        }
       } else {
         cur.wrong = prev.wrong + 1
         cur.streak = 0
         cur.mastered = false
         cur.session = sessionId
         cur.lastWrong = wrongChoice ?? null
+        cur.lastWrongText = wrongText ?? null
+        cur.box = 0
+        cur.due = now // yanlış yapılan soru hemen "hatırla" kuyruğuna girer
       }
       const d = s.daily[day] ?? { solved: 0, correct: 0, seconds: 0 }
       return {

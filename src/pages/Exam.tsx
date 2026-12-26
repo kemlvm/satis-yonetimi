@@ -79,7 +79,7 @@ export default function Exam() {
       t.total++
       if (ch === null || ch === undefined) blank++
       else if (ch === q.answerIdx) { correct++; t.correct++; actions.recordAnswer(q.id, true, sessionRef.current) }
-      else { wrong++; actions.recordAnswer(q.id, false, sessionRef.current, ch) }
+      else { wrong++; actions.recordAnswer(q.id, false, sessionRef.current, ch, q.o[ch]) }
       topics[q.topic] = t
     })
     const score = pool.length ? Math.round((correct / pool.length) * 100) : 0

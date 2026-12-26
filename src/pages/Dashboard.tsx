@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  BookOpen, CheckCircle2, ListChecks, Target, Clock, Flame, ArrowRight, Play, Timer, XCircle, TrendingUp, AlertTriangle, Layers, Zap,
+  BookOpen, CheckCircle2, ListChecks, Target, Clock, Flame, ArrowRight, Play, Timer, XCircle, TrendingUp, AlertTriangle, Layers, Zap, Brain, RotateCcw,
 } from 'lucide-react'
+import { dueLabel, recallDue, recallMastered, recallScheduled } from '../lib/learning'
 import { useStore } from '../lib/store'
 import { mcqs, tfs, blankQs, classical, topics, TOPIC_NAMES } from '../data'
 import { StatCard, Progress, PageHeader, topicName } from '../components/ui'
@@ -24,6 +25,9 @@ export default function Dashboard() {
   const progress = Math.round((completed / topics.length) * 100)
   const goalPct = Math.min(100, Math.round((day.solved / s.goal) * 100))
   const wrongOpen = stats.filter(q => q.wrong > 0 && !q.mastered).length
+  const dueRecall = recallDue(s)
+  const schedRecall = recallScheduled(s)
+  const masteredRecall = recallMastered(s)
   const lastTopic = s.lastTopic ? topics.find(t => t.id === s.lastTopic) : null
   const lastLoc = getLastLocation()
   const contPath = lastLoc && lastLoc.path !== '/' && !lastLoc.path.startsWith('/admin') ? lastLoc.path : null
@@ -224,6 +228,27 @@ export default function Dashboard() {
                   <div className="text-xs text-slate-500 dark:text-slate-400">46 tanım • aralıklı tekrar</div>
                 </div>
               </Link>
+            </div>
+          </div>
+
+          <div className="card p-5">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="h2 flex items-center gap-2"><Brain size={18} /> Öğrenme Merkezi</div>
+              <Link to="/tekrar" className="text-xs font-medium text-[#12345f] hover:underline dark:text-blue-300">Aç</Link>
+            </div>
+            {dueRecall.length > 0 ? (
+              <>
+                <p className="text-sm text-slate-600 dark:text-slate-300"><b className="text-rose-600 dark:text-rose-400">{dueRecall.length} yanlış</b> şimdi hatırlanmayı bekliyor. Doğru hatırladıkça tekrar aralığı 1 → 3 → 7 → 14 gün uzar.</p>
+                <Link to="/tekrar" className="btn-primary mt-3 w-full !py-2 text-xs"><RotateCcw size={14} /> Yanlışları hatırla ({dueRecall.length})</Link>
+              </>
+            ) : (
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {schedRecall.length > 0 ? `${schedRecall.length} yanlış randevulu bekliyor (en yakın tekrar: ${dueLabel(schedRecall[0].st.due)}).` : 'Şu an hatırlanacak yanlış yok. Test çözdükçe yanlışların buraya düşer.'}
+              </p>
+            )}
+            <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Randevulu: <b>{schedRecall.length}</b> • Öğrenilen: <b className="text-emerald-600 dark:text-emerald-400">{masteredRecall.length}</b></span>
+              <Link to="/tekrar" className="font-medium text-[#12345f] hover:underline dark:text-blue-300">Hata analizi →</Link>
             </div>
           </div>
 

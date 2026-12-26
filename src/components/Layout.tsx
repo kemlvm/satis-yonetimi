@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { routeLabel, saveLastLocation, track } from '../lib/analytics'
 import {
-  LayoutDashboard, BookOpen, ListChecks, Timer, XCircle, Layers, PenLine, Shapes, Zap, BarChart3, Moon, Sun, MoreHorizontal, X, GraduationCap,
+  LayoutDashboard, BookOpen, ListChecks, Timer, XCircle, Layers, PenLine, Shapes, Zap, BarChart3, Moon, Sun, MoreHorizontal, X, GraduationCap, Brain,
 } from 'lucide-react'
 import { actions, useStore } from '../lib/store'
 
@@ -12,6 +12,7 @@ const NAV = [
   { to: '/pratik', label: 'Soru Çöz', icon: ListChecks },
   { to: '/sinav', label: 'Deneme Sınavı', icon: Timer },
   { to: '/yanlislar', label: 'Yanlışlarım', icon: XCircle },
+  { to: '/tekrar', label: 'Öğrenme Merkezi', icon: Brain },
   { to: '/kartlar', label: 'Kavram Kartları', icon: Layers },
   { to: '/klasik', label: 'Klasik Sorular', icon: PenLine },
   { to: '/modlar', label: 'Diğer Modlar', icon: Shapes },
